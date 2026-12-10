@@ -17,10 +17,12 @@ import ListItemIcon from '@material-ui/core/ListItemIcon';
 import ListItemText from '@material-ui/core/ListItemText';
 import InboxIcon from '@material-ui/icons/MoveToInbox';
 import MailIcon from '@material-ui/icons/Mail';
+import StorageIcon from '@material-ui/icons/Storage';
 import { BrowserRouter as Router, Link, Route } from 'react-router-dom'
 import Users from './Users';
 import User from './User';
 import Post from './Post';
+import VMDashboard from './VMDashboard';
 import { useHistory } from "react-router-dom";
 
 const drawerWidth = 240;
@@ -148,11 +150,14 @@ export default function Home() {
                     </div>
                     <Divider />
                     <List>
-                        {['Users'].map((text, index) => (
-                            <ListItem button key={text}  >
-                                <Link style={{display: 'table'}} to={`/${text}`} >
-                                    <ListItemIcon >{index % 2 === 0 ? <InboxIcon /> : <MailIcon />}</ListItemIcon>
-                                    <ListItemText primary={text} />
+                        {[
+                            { label: 'Users', icon: <InboxIcon /> },
+                            { label: 'VMs', icon: <StorageIcon /> }
+                        ].map((item) => (
+                            <ListItem button key={item.label}  >
+                                <Link style={{display: 'table'}} to={`/${item.label}`} >
+                                    <ListItemIcon >{item.icon}</ListItemIcon>
+                                    <ListItemText primary={item.label} />
                                 </Link>
                             </ListItem>
                         ))}
@@ -162,6 +167,7 @@ export default function Home() {
                     <div style={{ width: '100%', marginTop: '100px' }}>
                         <Route path="/" exact component={Users} />
                         <Route path="/Users" exact component={Users} />
+                        <Route path="/VMs" exact component={VMDashboard} />
                         <Route path="/user/:id" exact component={User} />
                         <Route path="/post/:id/:uid" exact component={Post} />
                     </div>
