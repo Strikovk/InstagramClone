@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VM Dashboard Preview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: #fafafa;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 8px;
+            margin-bottom: 32px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .stat-value.total {
+            color: #1976d2;
+        }
+
+        .stat-value.running {
+            color: #4caf50;
+        }
+
+        .stat-value.paused {
+            color: #ff9800;
+        }
+
+        .stat-value.stopped {
+            color: #f44336;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: #f5f5f5;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .vm-name {
+            font-weight: 500;
+            color: #1976d2;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .status-running {
+            background-color: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .status-stopped {
+            background-color: #ffcdd2;
+            color: #c62828;
+        }
+
+        .status-paused {
+            background-color: #ffe0b2;
+            color: #e65100;
+        }
+
+        .resource-container {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .resource-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #666;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #45a049);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-fill.high {
+            background: linear-gradient(90deg, #ff9800, #f57c00);
+        }
+
+        .progress-fill.critical {
+            background: linear-gradient(90deg, #f44336, #d32f2f);
+        }
+
+        .uptime {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .footer {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .refresh-btn {
+            background-color: #1976d2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+            margin-bottom: 24px;
+        }
+
+        .refresh-btn:hover {
+            background-color: #1565c0;
+        }
+
+        .refresh-btn:active {
+            transform: scale(0.98);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 12px 8px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-container {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 500px;
+            }
+        }
+
+        /* Accessibility */
+        button:focus,
+        a:focus {
+            outline: 2px solid #1976d2;
+            outline-offset: 2px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Virtual Machines Dashboard</h1>
+            <p>Real-time monitoring of all running virtual machines</p>
+        </div>
+
+        <button class="refresh-btn" onclick="location.reload()">
+            🔄 Refresh Dashboard
+        </button>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value total">8</div>
+                <div class="stat-label">Total VMs</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value running">6</div>
+                <div class="stat-label">Running</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value paused">1</div>
+                <div class="stat-label">Paused</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value stopped">1</div>
+                <div class="stat-label">Stopped</div>
+            </div>
+        </div>
+
+        <!-- VMs Table -->
+        <div class="table-container">
+            <table role="table" aria-label="Virtual machines list">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col" style="text-align: center;">Status</th>
+                        <th scope="col" style="text-align: right;">CPU Usage</th>
+                        <th scope="col" style="text-align: right;">Memory Usage</th>
+                        <th scope="col" style="text-align: right;">Disk Usage</th>
+                        <th scope="col" style="text-align: right;">Uptime</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="vm-name">web-server-01</td>
+                        <td style="text-align: center;">
+                            <span class="status-badge status-running">Running</span>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">45%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 45%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">62%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 62%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">38%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 38%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="uptime">45 days 12h</td>
+                    </tr>
+                    <tr>
+                        <td class="vm-name">database-primary</td>
+                        <td style="text-align: center;">
+                            <span class="status-badge status-running">Running</span>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">78%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill high" style="width: 78%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">85%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill high" style="width: 85%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">72%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill high" style="width: 72%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="uptime">120 days 5h</td>
+                    </tr>
+                    <tr>
+                        <td class="vm-name">cache-server</td>
+                        <td style="text-align: center;">
+                            <span class="status-badge status-running">Running</span>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">22%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 22%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">41%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 41%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">15%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 15%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="uptime">30 days 8h</td>
+                    </tr>
+                    <tr>
+                        <td class="vm-name">backup-storage</td>
+                        <td style="text-align: center;">
+                            <span class="status-badge status-paused">Paused</span>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">0%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">5%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 5%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">95%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill critical" style="width: 95%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="uptime">0 days 0h</td>
+                    </tr>
+                    <tr>
+                        <td class="vm-name">dev-environment</td>
+                        <td style="text-align: center;">
+                            <span class="status-badge status-stopped">Stopped</span>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">0%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">0%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">28%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 28%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="uptime">0 days 0h</td>
+                    </tr>
+                    <tr>
+                        <td class="vm-name">api-gateway</td>
+                        <td style="text-align: center;">
+                            <span class="status-badge status-running">Running</span>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">35%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 35%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">48%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 48%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">42%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 42%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="uptime">60 days 3h</td>
+                    </tr>
+                    <tr>
+                        <td class="vm-name">monitoring-agent</td>
+                        <td style="text-align: center;">
+                            <span class="status-badge status-running">Running</span>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">12%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 12%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">18%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 18%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">8%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 8%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="uptime">90 days 15h</td>
+                    </tr>
+                    <tr>
+                        <td class="vm-name">load-balancer</td>
+                        <td style="text-align: center;">
+                            <span class="status-badge status-running">Running</span>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">55%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 55%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">65%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 65%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="resource-container">
+                                <span class="resource-label">22%</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 22%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="uptime">75 days 2h</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            <p>Last updated: <span id="timestamp"></span></p>
+            <p>VM Dashboard • Real-time monitoring and management</p>
+        </div>
+    </div>
+
+    <script>
+        // Update timestamp
+        function updateTimestamp() {
+            const now = new Date();
+            document.getElementById('timestamp').textContent = now.toLocaleTimeString();
+        }
+
+        updateTimestamp();
+        setInterval(updateTimestamp, 1000);
+
+        // Simulate resource usage changes
+        function simulateResourceChanges() {
+            const progressBars = document.querySelectorAll('.progress-fill');
+            progressBars.forEach(bar => {
+                const currentWidth = parseFloat(bar.style.width);
+                const change = (Math.random() - 0.5) * 10;
+                let newWidth = Math.max(0, Math.min(100, currentWidth + change));
+                bar.style.width = newWidth + '%';
+
+                // Update label
+                const label = bar.parentElement.querySelector('.resource-label');
+                if (label) {
+                    label.textContent = Math.round(newWidth) + '%';
+                }
+
+                // Update color based on usage
+                bar.classList.remove('high', 'critical');
+                if (newWidth > 80) {
+                    bar.classList.add('critical');
+                } else if (newWidth > 60) {
+                    bar.classList.add('high');
+                }
+            });
+        }
+
+        // Simulate changes every 5 seconds
+        setInterval(simulateResourceChanges, 5000);
+    </script>
+</body>
+</html>
