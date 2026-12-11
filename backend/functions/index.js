@@ -74,3 +74,15 @@ exports.addComment = functions.firestore.document('/posts/{creatorId}/userPosts/
                 commentsCount: admin.firestore.FieldValue.increment(1)
             })
     })
+
+exports.addShare = functions.firestore.document('/posts/{creatorId}/userPosts/{postId}/shares/{userId}')
+    .onCreate((snap, context) => {
+        return db
+            .collection("posts")
+            .doc(context.params.creatorId)
+            .collection("userPosts")
+            .doc(context.params.postId)
+            .update({
+                sharesCount: admin.firestore.FieldValue.increment(1)
+            })
+    })

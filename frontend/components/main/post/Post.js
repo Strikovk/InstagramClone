@@ -348,7 +348,20 @@ function Post(props) {
                         )
                     }
                     <Feather style={utils.margin15Left} name="message-square" size={30} color="black" onPress={() => props.navigation.navigate('Comment', { postId: item.id, uid: user.uid, user })} />
-                    <Feather style={utils.margin15Left} name="share" size={26} color="black" onPress={() => props.navigation.navigate('ChatList', { postId: item.id, post: { ...item, user: user }, share: true })} />
+                    <TouchableOpacity style={[container.horizontal, { alignItems: 'center' }]} onPress={() => {
+                        firebase.firestore()
+                            .collection("posts")
+                            .doc(user.uid)
+                            .collection("userPosts")
+                            .doc(item.id)
+                            .collection("shares")
+                            .doc(firebase.auth().currentUser.uid)
+                            .set({})
+                            .then()
+                        props.navigation.navigate('ChatList', { postId: item.id, post: { ...item, user: user }, share: true })
+                    }}>
+                        <Feather name="share" size={26} color="black" />
+                    </TouchableOpacity>
 
 
                 </View>
@@ -356,6 +369,11 @@ function Post(props) {
                     <Text style={[text.bold, text.medium]}>
                         {item.likesCount} likes
                     </Text>
+                    {item.sharesCount > 0 && (
+                        <Text style={[text.grey, utils.margin5Bottom]}>
+                            {item.sharesCount} {item.sharesCount === 1 ? 'share' : 'shares'}
+                        </Text>
+                    )}
                     <Text style={[utils.margin15Right, utils.margin5Bottom]}>
                         <Text style={[text.bold]}
                             onPress={() => props.navigation.navigate("ProfileOther", { uid: user.uid, username: undefined })}>

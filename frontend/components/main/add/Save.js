@@ -71,6 +71,7 @@ function Save(props) {
             caption,
             likesCount: 0,
             commentsCount: 0,
+            sharesCount: 0,
             type: props.route.params.type,
             creation: firebase.firestore.FieldValue.serverTimestamp()
         }
