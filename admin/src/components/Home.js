@@ -123,9 +123,14 @@ export default function Home() {
                         >
                             <MenuIcon />
                         </IconButton>
-                        <Typography variant="h6" noWrap>
-                            FreeRide Admin
-          </Typography>
+                        <div>
+                            <Typography variant="h6" noWrap>
+                                FreeRide Admin
+                            </Typography>
+                            <Typography variant="caption" noWrap style={{ color: 'rgba(255, 255, 255, 0.7)' }}>
+                                v1.0.0
+                            </Typography>
+                        </div>
                     </Toolbar>
                 </AppBar>
                 <Drawer
