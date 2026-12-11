@@ -125,10 +125,10 @@ export default function Home() {
                         </IconButton>
                         <div>
                             <Typography variant="h6" noWrap>
-                                FreeRide Admin
+                                Instagram Clone Admin
                             </Typography>
                             <Typography variant="caption" noWrap style={{ color: 'rgba(255, 255, 255, 0.7)' }}>
-                                v1.0.1
+                                v1.0.2
                             </Typography>
                         </div>
                     </Toolbar>
