@@ -7,7 +7,7 @@ import { Divider, Snackbar } from 'react-native-paper'
 import { connect } from 'react-redux'
 import { bindActionCreators } from 'redux'
 import { deletePost, fetchFeedPosts, reload, sendNotification } from '../../../redux/actions/index'
-import { container, utils } from '../../styles'
+import { container, text, utils } from '../../styles'
 import Post from './Post'
 require('firebase/firestore')
 
@@ -49,7 +49,12 @@ function Feed(props) {
 
 
     if (posts.length == 0) {
-        return (<View />)
+        return (
+            <View style={[container.container, utils.backgroundWhite, utils.justifyCenter, utils.alignItemsCenter]}>
+                <Text style={[text.notAvailable, utils.marginBottomSmall]}>No Posts Yet</Text>
+                <Text style={text.grey}>Follow users to see their posts here</Text>
+            </View>
+        )
     }
 
     if (sheetRef.current !== null) {
