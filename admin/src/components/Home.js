@@ -128,7 +128,7 @@ export default function Home() {
                                 FreeRide Admin
                             </Typography>
                             <Typography variant="caption" noWrap style={{ color: 'rgba(255, 255, 255, 0.7)' }}>
-                                v1.0.0
+                                v1.0.1
                             </Typography>
                         </div>
                     </Toolbar>
