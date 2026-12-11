@@ -32,6 +32,7 @@ console.warn = message => {
   }
 };
 
+// Firebase configuration object - replace placeholders with actual credentials
 const firebaseConfig = {
   apiKey: "****",
   authDomain: "****",
@@ -45,6 +46,7 @@ const firebaseConfig = {
 
 const logo = require('./assets/logo.png')
 
+// Initialize Firebase only once to avoid duplicate initialization
 if (firebase.apps.length === 0) {
   firebase.initializeApp(firebaseConfig)
 }
