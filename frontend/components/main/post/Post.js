@@ -370,9 +370,12 @@ function Post(props) {
                         {item.likesCount} likes
                     </Text>
                     {item.sharesCount > 0 && (
-                        <Text style={[text.grey, utils.margin5Bottom]}>
-                            {item.sharesCount} {item.sharesCount === 1 ? 'share' : 'shares'}
-                        </Text>
+                        <View style={[container.horizontal, { alignItems: 'center', marginBottom: 5 }]}>
+                            <Feather name="share" size={14} color="grey" style={{ marginRight: 5 }} />
+                            <Text style={[text.grey]}>
+                                {item.sharesCount} {item.sharesCount === 1 ? 'share' : 'shares'}
+                            </Text>
+                        </View>
                     )}
                     <Text style={[utils.margin15Right, utils.margin5Bottom]}>
                         <Text style={[text.bold]}
